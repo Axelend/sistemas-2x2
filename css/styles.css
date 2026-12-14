@@ -516,6 +516,205 @@ input:focus {
   margin-top: 22px;
 }
 
+.puzzle-intro {
+  max-width: 700px;
+  color: var(--mut);
+}
+
+.jigsaw-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 24px;
+}
+
+button.jigsaw-choice {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 3px 10px;
+  min-width: 0;
+  min-height: 78px;
+  padding: 9px;
+  text-align: left;
+}
+
+.jigsaw-choice img {
+  grid-row: span 2;
+  width: 58px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.jigsaw-choice span {
+  overflow: hidden;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jigsaw-choice small {
+  color: var(--mut);
+  font-size: 0.76rem;
+}
+
+button.jigsaw-choice.active {
+  border-color: var(--ac);
+  background: rgb(80 211 148 / 9%);
+}
+
+button.jigsaw-choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.jigsaw-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(190px, 0.85fr);
+  align-items: center;
+  gap: 22px;
+}
+
+.jigsaw-board {
+  display: grid;
+  width: min(100%, 380px);
+  aspect-ratio: var(--puzzle-ratio);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  background: rgb(5 12 8 / 65%);
+  box-shadow: 0 14px 36px rgb(0 0 0 / 22%);
+}
+
+.jigsaw-slot {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed rgb(132 160 143 / 48%);
+  border-radius: 10px;
+  background-color: rgb(29 44 35 / 68%);
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+}
+
+button.jigsaw-slot {
+  padding: 0;
+  color: var(--mut);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.jigsaw-slot.drop-zone:hover,
+.jigsaw-slot.drop-zone.drag-over {
+  border-color: var(--ac);
+  background-color: rgb(80 211 148 / 12%);
+  box-shadow: inset 0 0 0 2px rgb(80 211 148 / 15%);
+}
+
+.jigsaw-slot.placed {
+  border-style: solid;
+  border-color: rgb(80 211 148 / 42%);
+}
+
+.jigsaw-piece-area {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 180px;
+  align-content: center;
+  padding: 18px;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  background: rgb(16 27 21 / 55%);
+  text-align: center;
+}
+
+.jigsaw-piece-area p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.88rem;
+}
+
+.jigsaw-progress {
+  color: var(--tx);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.piece-instruction {
+  max-width: 260px;
+}
+
+button.jigsaw-piece {
+  width: min(100%, 180px);
+  aspect-ratio: var(--puzzle-ratio);
+  padding: 0;
+  border: 2px solid rgb(80 211 148 / 65%);
+  border-radius: 12px;
+  background-color: rgb(80 211 148 / 8%);
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+}
+
+button.jigsaw-piece:active {
+  cursor: grabbing;
+}
+
+.jigsaw-drag-preview {
+  position: fixed;
+  z-index: 1000;
+  width: min(180px, 45vw);
+  aspect-ratio: var(--puzzle-ratio);
+  border: 2px solid var(--ac);
+  border-radius: 12px;
+  background-repeat: no-repeat;
+  background-size: 200% 200%;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 42%);
+  pointer-events: none;
+}
+
+.jigsaw-status {
+  margin: 12px 0 0;
+  color: var(--mut);
+  font-size: 0.88rem;
+}
+
+.puzzle-unlock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgb(80 211 148 / 28%);
+  border-radius: 12px;
+  background: rgb(80 211 148 / 7%);
+}
+
+.puzzle-unlock span {
+  flex: 1 1 220px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 .bobi-card {
   overflow: hidden;
   text-align: center;
@@ -754,6 +953,48 @@ p {
   .stat-card {
     min-height: 96px;
     padding: 13px;
+  }
+
+  .jigsaw-gallery {
+    gap: 7px;
+  }
+
+  button.jigsaw-choice {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 5px;
+    text-align: center;
+  }
+
+  .jigsaw-choice img {
+    width: 100%;
+    height: 66px;
+  }
+
+  .jigsaw-choice span {
+    max-width: 100%;
+    font-size: 0.73rem;
+  }
+
+  .jigsaw-choice small {
+    font-size: 0.68rem;
+  }
+
+  .jigsaw-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .jigsaw-board {
+    width: min(100%, 340px);
+    margin: 0 auto;
+  }
+
+  .jigsaw-piece-area {
+    min-height: 140px;
+    padding: 14px;
   }
 
   .bobi-portrait {

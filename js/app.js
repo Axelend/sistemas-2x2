@@ -1,4 +1,34 @@
 const $ = (s) => document.querySelector(s);
+const PUZZLES = [
+  {
+    id: "friend",
+    name: "Mi amigo",
+    src: "assets/puzzles/friend.png",
+    alt: "Foto del amigo",
+    ratio: 0.8453,
+  },
+  {
+    id: "cat-quiet",
+    name: "Gato misterioso",
+    src: "assets/puzzles/cat-quiet.png",
+    alt: "Gato con una mano amarilla",
+    ratio: 0.8005,
+  },
+  {
+    id: "cat-silly",
+    name: "Gato divertido",
+    src: "assets/puzzles/cat-silly.png",
+    alt: "Gato haciendo una mueca",
+    ratio: 1.4237,
+  },
+];
+let puzzleState = {
+  activeId: PUZZLES[0].id,
+  placed: { friend: [], "cat-quiet": [], "cat-silly": [] },
+  pending: null,
+  status: "",
+};
+let jigsawDrag = null;
       let xp = 0,
         best = 0,
         cur = "learn",
@@ -18,12 +48,45 @@ const $ = (s) => document.querySelector(s);
         ) {
           stats = savedStats;
         }
+        const savedPuzzle = JSON.parse(
+          localStorage.getItem("jigsawProgress") || "null",
+        );
+        if (savedPuzzle && typeof savedPuzzle === "object") {
+          if (PUZZLES.some((puzzle) => puzzle.id === savedPuzzle.activeId))
+            puzzleState.activeId = savedPuzzle.activeId;
+          PUZZLES.forEach((puzzle) => {
+            const pieces = savedPuzzle.placed?.[puzzle.id];
+            if (Array.isArray(pieces)) {
+              puzzleState.placed[puzzle.id] = [
+                ...new Set(
+                  pieces.filter(
+                    (piece) =>
+                      Number.isInteger(piece) && piece >= 0 && piece < 4,
+                  ),
+                ),
+              ];
+            }
+          });
+          const pending = savedPuzzle.pending;
+          if (
+            pending &&
+            PUZZLES.some((puzzle) => puzzle.id === pending.puzzleId) &&
+            Number.isInteger(pending.piece) &&
+            pending.piece >= 0 &&
+            pending.piece < 4 &&
+            !puzzleState.placed[pending.puzzleId].includes(pending.piece)
+          ) {
+            puzzleState.pending = pending;
+            puzzleState.activeId = pending.puzzleId;
+          }
+        }
       } catch (e) {}
       const save = () => {
         try {
           localStorage.setItem("xp", xp);
           localStorage.setItem("best", best);
           localStorage.setItem("stats", JSON.stringify(stats));
+          localStorage.setItem("jigsawProgress", JSON.stringify(puzzleState));
         } catch (e) {}
       };
       const lvl = () => 1 + Math.floor(xp / 40);
@@ -124,6 +187,7 @@ const $ = (s) => document.querySelector(s);
           learn: rL,
           prac: newP,
           game: rG0,
+          puzzle: rPuzzle,
           prob: () => {
             pb.i = 0;
             rB();
@@ -232,10 +296,22 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
         if (x === S.x && y === S.y) {
           const n = pr.h ? 5 : pr.t === 1 ? 15 : 10;
           addXP(n);
+          const pieceReward = unlockJigsawPiece();
           fb(
             `¡Correcto! +${n} XP. Comprobación: ${m(S.a1)}(${m(x)}) + ${m(S.b1)}(${m(y)}) = ${m(S.c1)} ✔`,
             1,
           );
+          if (pieceReward) {
+            const rewardText = pieceReward.allComplete
+              ? "¡Ya completaste todos los rompecabezas!"
+              : pieceReward.pendingAlready
+                ? "Ya tienes una pieza pendiente; colócala para desbloquear otra."
+                : `Desbloqueaste una pieza de «${pieceReward.puzzle.name}».`;
+            const puzzleButton = pieceReward.allComplete
+                ? ""
+                : `<button class="s" onclick="go('puzzle')">Ir al rompecabezas</button>`;
+            $("#fb").innerHTML += `<div class="puzzle-unlock"><span>🧩 ${rewardText}</span>${puzzleButton}</div>`;
+          }
           $("#sol").innerHTML = graph(S);
           return;
         }
@@ -345,6 +421,158 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
           : 0;
         $("#app").innerHTML =
           `<div class="card"><span class="section-kicker">TU AVANCE</span><h2>Tu progreso</h2><p class="stats-intro">Cada ejercicio cuenta. Sigue practicando para mejorar tu precisión.</p><div class="stat-grid"><div class="stat-card"><span class="stat-value">${stats.attempts}</span><span class="stat-label">Intentos</span></div><div class="stat-card"><span class="stat-value">${stats.correct}</span><span class="stat-label">Respuestas correctas</span></div><div class="stat-card stat-card-accent"><span class="stat-value">${accuracy}%</span><span class="stat-label">Precisión</span></div><div class="stat-card"><span class="stat-value">${best}</span><span class="stat-label">Mejor puntaje</span></div></div><div class="progress-summary"><span>Nivel ${lvl()}</span><strong>${xp} XP</strong></div><div class="xp"><i style="width:${((xp % 40) / 40) * 100}%"></i></div><button class="stats-cta" onclick="go('prac')">Practicar ahora</button></div>`;
+      }
+
+      /* ROMPECABEZAS */
+      const puzzleFor = (id) => PUZZLES.find((puzzle) => puzzle.id === id);
+      function puzzlePieceStyle(puzzle, piece) {
+        const x = piece % 2 === 0 ? 0 : 100;
+        const y = piece < 2 ? 0 : 100;
+        return `--puzzle-ratio:${puzzle.ratio};background-image:url("${puzzle.src}");background-position:${x}% ${y}%`;
+      }
+      function unlockJigsawPiece() {
+        if (puzzleState.pending) {
+          return {
+            pendingAlready: true,
+            puzzle: puzzleFor(puzzleState.pending.puzzleId),
+          };
+        }
+        let puzzle = puzzleFor(puzzleState.activeId);
+        if (puzzleState.placed[puzzle.id].length === 4) {
+          puzzle = PUZZLES.find(
+            (item) => puzzleState.placed[item.id].length < 4,
+          );
+        }
+        if (!puzzle) return { allComplete: true };
+        const remaining = [0, 1, 2, 3].filter(
+          (piece) => !puzzleState.placed[puzzle.id].includes(piece),
+        );
+        const piece = remaining[Math.floor(Math.random() * remaining.length)];
+        puzzleState.activeId = puzzle.id;
+        puzzleState.pending = { puzzleId: puzzle.id, piece };
+        puzzleState.status = "";
+        save();
+        return { puzzle, piece };
+      }
+      function rPuzzle() {
+        const puzzle = puzzleFor(puzzleState.activeId);
+        const placed = puzzleState.placed[puzzle.id];
+        const pending = puzzleState.pending;
+        const activePending = pending && pending.puzzleId === puzzle.id;
+        const completed = placed.length === 4;
+        const slots = [0, 1, 2, 3]
+          .map((piece) => {
+            if (placed.includes(piece)) {
+              return               `<div class="jigsaw-slot placed" role="img" aria-label="Pieza ${piece + 1} colocada" style="${puzzlePieceStyle(puzzle, piece)}"></div>`;
+            }
+            if (activePending) {
+              return `<div class="jigsaw-slot drop-zone ${pending.piece === piece ? "expected-piece" : ""}" data-drop-index="${piece}" aria-label="Lugar para la pieza ${piece + 1}"><span>${piece + 1}</span></div>`;
+            }
+            return `<div class="jigsaw-slot empty" aria-label="Pieza ${piece + 1} pendiente"><span>${piece + 1}</span></div>`;
+          })
+          .join("");
+        const gallery = PUZZLES.map((item) => {
+          const progress = puzzleState.placed[item.id].length;
+          const locked = pending && pending.puzzleId !== item.id;
+          return `<button class="jigsaw-choice ${item.id === puzzle.id ? "active" : ""}" onclick="selectPuzzleImage('${item.id}')" ${locked ? "disabled" : ""} aria-pressed="${item.id === puzzle.id}"><img src="${item.src}" alt="" loading="lazy"><span>${item.name}</span><small>${progress}/4 piezas</small></button>`;
+        }).join("");
+        const pieceTray = activePending
+          ? `<p class="piece-instruction">Arrastra la pieza hasta su lugar. Encajará automáticamente al pasar por el hueco correcto.</p><button class="jigsaw-piece" style="${puzzlePieceStyle(puzzle, pending.piece)}" onpointerdown="startPuzzleDrag(event)" aria-label="Arrastra la pieza ${pending.piece + 1} de ${puzzle.name}"><span class="sr-only">Pieza ${pending.piece + 1}. Mantén y arrastra al hueco correspondiente.</span></button>`
+          : puzzleState.status
+            ? ""
+            : completed
+              ? '<p class="jigsaw-status ok">¡Imagen completada! Resuelve otro sistema para avanzar con la siguiente.</p>'
+              : '<p class="jigsaw-status">Resuelve un sistema en Práctica para desbloquear una pieza.</p>';
+        const status = puzzleState.status
+          ? `<p class="jigsaw-status ${puzzleState.statusKind || ""}" aria-live="polite">${puzzleState.status}</p>`
+          : "";
+        $("#app").innerHTML =
+          `<div class="card jigsaw-card"><span class="section-kicker">ROMPECABEZAS · 4 PIEZAS</span><h2>Completa las fotos</h2><p class="puzzle-intro">Resuelve un sistema en Práctica para ganar una pieza. Elige la imagen y arrástrala al hueco: encajará sola cuando llegue a su sitio.</p><div class="jigsaw-gallery">${gallery}</div><div class="jigsaw-workspace"><div class="jigsaw-board" style="--puzzle-ratio:${puzzle.ratio}" role="group" aria-label="Rompecabezas ${puzzle.name}">${slots}</div><div class="jigsaw-piece-area"><span class="jigsaw-progress">${placed.length} de 4 piezas</span>${pieceTray}${status}<button class="s jigsaw-practice" onclick="go('prac')">Ir a Práctica</button></div></div></div>`;
+      }
+      function selectPuzzleImage(id) {
+        if (puzzleState.pending || !puzzleFor(id)) return;
+        puzzleState.activeId = id;
+        puzzleState.status = "";
+        puzzleState.statusKind = "";
+        save();
+        rPuzzle();
+      }
+      function startPuzzleDrag(event) {
+        if (!puzzleState.pending || event.button > 0 || jigsawDrag) return;
+        event.preventDefault();
+        const pending = puzzleState.pending;
+        const puzzle = puzzleFor(pending.puzzleId);
+        const source = event.currentTarget.getBoundingClientRect();
+        const ghost = document.createElement("div");
+        ghost.className = "jigsaw-drag-preview";
+        ghost.style.cssText = puzzlePieceStyle(puzzle, pending.piece);
+        ghost.style.left = `${event.clientX - source.width / 2}px`;
+        ghost.style.top = `${event.clientY - source.height / 2}px`;
+        document.body.appendChild(ghost);
+        jigsawDrag = {
+          pointerId: event.pointerId,
+          piece: pending.piece,
+          ghost,
+          offsetX: source.width / 2,
+          offsetY: source.height / 2,
+          hovered: null,
+        };
+        document.addEventListener("pointermove", movePuzzlePiece);
+        document.addEventListener("pointerup", releasePuzzlePiece);
+        document.addEventListener("pointercancel", cancelPuzzlePiece);
+      }
+      function movePuzzlePiece(event) {
+        if (!jigsawDrag || event.pointerId !== jigsawDrag.pointerId) return;
+        jigsawDrag.ghost.style.left = `${event.clientX - jigsawDrag.offsetX}px`;
+        jigsawDrag.ghost.style.top = `${event.clientY - jigsawDrag.offsetY}px`;
+        const element = document.elementFromPoint(event.clientX, event.clientY);
+        const slot = element && element.closest("[data-drop-index]");
+        if (jigsawDrag.hovered && jigsawDrag.hovered !== slot)
+          jigsawDrag.hovered.classList.remove("drag-over");
+        jigsawDrag.hovered = slot;
+        if (slot) slot.classList.add("drag-over");
+        if (slot && Number(slot.dataset.dropIndex) === jigsawDrag.piece)
+          finishPuzzleDrag(true);
+      }
+      function releasePuzzlePiece(event) {
+        if (!jigsawDrag || event.pointerId !== jigsawDrag.pointerId) return;
+        const element = document.elementFromPoint(event.clientX, event.clientY);
+        const slot = element && element.closest("[data-drop-index]");
+        finishPuzzleDrag(
+          !!slot && Number(slot.dataset.dropIndex) === jigsawDrag.piece,
+        );
+      }
+      function cancelPuzzlePiece(event) {
+        if (!jigsawDrag || event.pointerId !== jigsawDrag.pointerId) return;
+        finishPuzzleDrag(false);
+      }
+      function finishPuzzleDrag(correct) {
+        if (!jigsawDrag) return;
+        document.removeEventListener("pointermove", movePuzzlePiece);
+        document.removeEventListener("pointerup", releasePuzzlePiece);
+        document.removeEventListener("pointercancel", cancelPuzzlePiece);
+        if (jigsawDrag.hovered)
+          jigsawDrag.hovered.classList.remove("drag-over");
+        jigsawDrag.ghost.remove();
+        jigsawDrag = null;
+        if (correct) {
+          const pending = puzzleState.pending;
+          const puzzle = puzzleFor(pending.puzzleId);
+          const pieces = puzzleState.placed[puzzle.id];
+          if (!pieces.includes(pending.piece)) pieces.push(pending.piece);
+          puzzleState.pending = null;
+          const completed = pieces.length === 4;
+          puzzleState.status = completed
+            ? `¡Completaste «${puzzle.name}»! Bonus: +10 XP.`
+            : "¡Encajó! Resuelve otro sistema para ganar la siguiente pieza.";
+          puzzleState.statusKind = "ok";
+          save();
+          if (completed) addXP(10);
+        } else {
+          puzzleState.status = "Sigue la pieza hasta el hueco que coincide.";
+          puzzleState.statusKind = "no";
+        }
+        rPuzzle();
       }
 
       /* PROBLEMAS */
