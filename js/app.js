@@ -2,15 +2,28 @@ const $ = (s) => document.querySelector(s);
       let xp = 0,
         best = 0,
         cur = "learn",
+        stats = { attempts: 0, correct: 0 },
         g = { id: 0 };
       try {
         xp = +localStorage.getItem("xp") || 0;
         best = +localStorage.getItem("best") || 0;
+        const savedStats = JSON.parse(localStorage.getItem("stats") || "null");
+        if (
+          savedStats &&
+          Number.isFinite(savedStats.attempts) &&
+          Number.isFinite(savedStats.correct) &&
+          savedStats.attempts >= 0 &&
+          savedStats.correct >= 0 &&
+          savedStats.correct <= savedStats.attempts
+        ) {
+          stats = savedStats;
+        }
       } catch (e) {}
       const save = () => {
         try {
           localStorage.setItem("xp", xp);
           localStorage.setItem("best", best);
+          localStorage.setItem("stats", JSON.stringify(stats));
         } catch (e) {}
       };
       const lvl = () => 1 + Math.floor(xp / 40);
@@ -22,6 +35,11 @@ const $ = (s) => document.querySelector(s);
         xp += n;
         save();
         xpb();
+      };
+      const recordAttempt = (correct) => {
+        stats.attempts++;
+        if (correct) stats.correct++;
+        save();
       };
       const m = (v) => (v < 0 ? "−" + -v : "" + v);
       const pv = (v) =>
@@ -110,6 +128,7 @@ const $ = (s) => document.querySelector(s);
             pb.i = 0;
             rB();
           },
+          stats: rStats,
         })[t]();
         xpb();
       }
@@ -174,11 +193,18 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
 
       /* PRACTICA */
       let pr = {};
-      function newP() {
-        pr = { S: gen(Math.min(5, lvl())), h: 0, t: 0 };
+      let practiceDifficulty = "facil";
+      const DIFFICULTY_LEVEL = { facil: 1, medio: 3, dificil: 5 };
+      function newP(difficulty = practiceDifficulty) {
+        practiceDifficulty = difficulty;
+        pr = {
+          S: gen(DIFFICULTY_LEVEL[practiceDifficulty]),
+          h: 0,
+          t: 0,
+        };
         const S = pr.S;
         $("#app").innerHTML =
-          `<div class="card"><h2>Resuelve el sistema</h2><div class="eqs">(1) ${eq(S.a1, S.b1, S.c1)}<br>(2) ${eq(S.a2, S.b2, S.c2)}</div>
+          `<div class="card"><div class="practice-heading"><div><span class="section-kicker">PRÁCTICA GUIADA</span><h2>Resuelve el sistema</h2></div><label class="difficulty-control" for="difficulty">Dificultad<select id="difficulty" onchange="newP(this.value)"><option value="facil" ${practiceDifficulty === "facil" ? "selected" : ""}>Fácil</option><option value="medio" ${practiceDifficulty === "medio" ? "selected" : ""}>Media</option><option value="dificil" ${practiceDifficulty === "dificil" ? "selected" : ""}>Difícil</option></select></label></div><div class="eqs">(1) ${eq(S.a1, S.b1, S.c1)}<br>(2) ${eq(S.a2, S.b2, S.c2)}</div>
 <div class="row">x = <input id="ax" inputmode="decimal"> y = <input id="ay" inputmode="decimal"></div>
 <div class="row"><button id="go" onclick="chk()">Comprobar</button><button class="s" onclick="hint()">Pista</button><button class="s" onclick="hint(1)">Ver solución</button><button class="s" onclick="newP()">Otro</button></div>
 <div id="fb"></div><div id="sol"></div></div><div class="tip">Usa el método que prefieras (reducción, sustitución o igualación). Las pistas muestran el camino por reducción. Sin pistas ganas más XP.</div>`;
@@ -202,6 +228,7 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
         if (isNaN(x) || isNaN(y))
           return fb("Escribe un número en x y otro en y.", 0);
         pr.t++;
+        recordAttempt(x === S.x && y === S.y);
         if (x === S.x && y === S.y) {
           const n = pr.h ? 5 : pr.t === 1 ? 15 : 10;
           addXP(n);
@@ -221,12 +248,32 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
       }
 
       /* RETO */
+      const BOBI_ART = `<svg class="bobi-art" viewBox="0 0 280 230" role="img" aria-label="Bobi, un galgo dálmata blanco con manchas negras">
+<ellipse cx="145" cy="210" rx="88" ry="9" fill="#07110c" opacity=".55"/>
+<path d="M70 121C48 124 39 104 31 88" fill="none" stroke="#101b15" stroke-width="12" stroke-linecap="round"/>
+<path d="M70 121C48 124 39 104 31 88" fill="none" stroke="#f8fbf8" stroke-width="7" stroke-linecap="round"/>
+<path d="M91 132C89 154 76 168 78 198Q79 204 91 203L108 161 124 143Z" fill="#f8fbf8" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M75 127C70 148 55 166 57 196Q59 203 71 201L91 160 99 137Z" fill="#f8fbf8" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M151 132C151 155 160 177 155 202Q156 208 168 207L180 171 179 135Z" fill="#f8fbf8" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M177 126C184 148 178 175 184 202Q186 208 198 205L203 166 194 127Z" fill="#f8fbf8" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M69 111C81 91 111 82 155 85 177 86 193 100 195 117 197 136 181 149 155 152L96 149C76 147 61 133 69 111Z" fill="#fff" stroke="#263b30" stroke-width="4"/>
+<path d="M151 111C163 91 164 68 178 48L198 53 198 93 187 121Z" fill="#fff" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M184 48C179 39 181 28 190 23 195 31 201 37 204 44Z" fill="#202820" stroke="#263b30" stroke-width="3"/>
+<path d="M190 45C188 32 198 24 211 29 224 31 235 41 253 43 265 44 265 51 253 56L231 61C222 63 217 69 205 70L190 64Z" fill="#fff" stroke="#263b30" stroke-width="4" stroke-linejoin="round"/>
+<path d="M205 50C216 47 230 49 243 51" fill="none" stroke="#d6e0d9" stroke-width="2" stroke-linecap="round"/>
+<circle cx="221" cy="41" r="3.5" fill="#18251e"/>
+<ellipse cx="258" cy="49" rx="4" ry="3" fill="#263b30"/>
+<path d="M159 93Q168 98 179 96" fill="none" stroke="#50d394" stroke-width="7" stroke-linecap="round"/>
+<path d="M87 105Q94 98 101 105L100 113Q94 118 88 113ZM119 91Q126 86 132 92L131 99Q125 103 119 99ZM144 119Q151 112 157 118L156 126Q150 131 144 126ZM83 131Q89 126 95 131L94 137Q89 141 84 137Z" fill="#1e2922"/>
+<path d="M181 76Q187 71 192 76L190 82 184 84Z" fill="#1e2922"/>
+</svg>`;
+
       function rG0() {
         $("#app").innerHTML =
           `<div class="card"><h2>🎮 Reto contrarreloj</h2><p>Tienes 3 vidas y 40 segundos por sistema. Cada acierto suma puntos; las rachas y la rapidez dan bonus. Los sistemas se vuelven más difíciles.</p><p>Mejor puntaje: <b>${best}</b></p><button id="go" onclick="gStart()">Comenzar</button></div>`;
       }
       function gStart() {
-        g = { id: 0, lives: 3, score: 0, streak: 0, round: 0 };
+        g = { id: 0, lives: 3, score: 0, streak: 0, round: 0, solved: 0 };
         gNext();
       }
       function gNext() {
@@ -258,8 +305,15 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
         if (x === S.x && y === S.y) {
           g.score += 10 + g.streak * 2 + Math.floor(g.t / 4);
           g.streak++;
+          g.solved++;
+          if (g.solved === 2) return gBobi();
           gNext();
         } else gLose("Incorrecto.");
+      }
+      function gBobi() {
+        clearInterval(g.id);
+        $("#app").innerHTML =
+          `<div class="card bobi-card"><span class="section-kicker">SECRETO DESBLOQUEADO</span><h2>¡Conociste a Bobi!</h2><p class="bobi-intro">Un galgo dálmata de estatura media, blanco y lleno de manchas.</p><div class="bobi-portrait">${BOBI_ART}<span class="bobi-name">Bobi <span aria-hidden="true">🐾</span></span></div><p class="bobi-message">Bobi te manda un saludo, Alonos. 🐾</p><p class="bobi-score">Puntaje de la partida: <strong>${g.score}</strong></p><button id="go" onclick="gNext()">Seguir con el reto</button></div>`;
       }
       function gLose(msg) {
         clearInterval(g.id);
@@ -283,6 +337,14 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
         save();
         $("#app").innerHTML =
           `<div class="card"><h2>Fin del juego</h2><p class="big">${g.score} puntos</p><p>${nb ? "🏆 ¡Nuevo récord!" : "Récord: " + best}. Ganaste ${Math.floor(g.score / 10)} XP.</p><button id="go" onclick="gStart()">Jugar otra vez</button></div>`;
+      }
+
+      function rStats() {
+        const accuracy = stats.attempts
+          ? Math.round((stats.correct / stats.attempts) * 100)
+          : 0;
+        $("#app").innerHTML =
+          `<div class="card"><span class="section-kicker">TU AVANCE</span><h2>Tu progreso</h2><p class="stats-intro">Cada ejercicio cuenta. Sigue practicando para mejorar tu precisión.</p><div class="stat-grid"><div class="stat-card"><span class="stat-value">${stats.attempts}</span><span class="stat-label">Intentos</span></div><div class="stat-card"><span class="stat-value">${stats.correct}</span><span class="stat-label">Respuestas correctas</span></div><div class="stat-card stat-card-accent"><span class="stat-value">${accuracy}%</span><span class="stat-label">Precisión</span></div><div class="stat-card"><span class="stat-value">${best}</span><span class="stat-label">Mejor puntaje</span></div></div><div class="progress-summary"><span>Nivel ${lvl()}</span><strong>${xp} XP</strong></div><div class="xp"><i style="width:${((xp % 40) / 40) * 100}%"></i></div><button class="stats-cta" onclick="go('prac')">Practicar ahora</button></div>`;
       }
 
       /* PROBLEMAS */
@@ -368,6 +430,12 @@ ${L.k === "gra" && L.n === st.length ? graph(S0) : ""}</div>
         const p = PB[pb.i],
           x = pv($("#bx").value),
           y = pv($("#by").value);
+        if (isNaN(x) || isNaN(y)) {
+          $("#bf").innerHTML =
+            '<p class="no">Escribe un número en x y otro en y.</p>';
+          return;
+        }
+        recordAttempt(x === p.s[0] && y === p.s[1]);
         if (x === p.s[0] && y === p.s[1]) {
           addXP(20);
           $("#bf").innerHTML =

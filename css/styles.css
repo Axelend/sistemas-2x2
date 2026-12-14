@@ -516,6 +516,94 @@ input:focus {
   margin-top: 22px;
 }
 
+.bobi-card {
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(80 211 148 / 10%), transparent 55%),
+    linear-gradient(145deg, rgb(25 42 33 / 98%), rgb(19 33 25 / 98%));
+}
+
+.bobi-card .section-kicker {
+  margin-bottom: 8px;
+}
+
+.bobi-card h2 {
+  font-size: clamp(1.6rem, 5vw, 2rem);
+}
+
+.bobi-intro {
+  max-width: 430px;
+  margin: 0 auto;
+  color: var(--mut);
+}
+
+.bobi-portrait {
+  position: relative;
+  display: grid;
+  width: min(100%, 300px);
+  min-height: 225px;
+  place-items: center;
+  margin: 14px auto 4px;
+  overflow: hidden;
+  border: 1px solid var(--bd);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 50% 80%, rgb(80 211 148 / 17%), transparent 55%),
+    linear-gradient(145deg, #17261e, #101a14);
+}
+
+.bobi-art {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  margin: 4px 10px 24px;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 25%));
+  animation: bobi-arrive 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.bobi-name {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  left: 16px;
+  color: var(--tx);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.bobi-name span {
+  color: var(--ac);
+}
+
+.bobi-message {
+  margin: 18px 0 8px;
+  color: var(--ac);
+  font-size: 1.08rem;
+  font-weight: 750;
+}
+
+.bobi-score {
+  margin: 6px 0 18px;
+  color: var(--mut);
+}
+
+.bobi-score strong {
+  color: var(--tx);
+}
+
+@keyframes bobi-arrive {
+  from {
+    transform: translateY(12px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -666,6 +754,10 @@ p {
   .stat-card {
     min-height: 96px;
     padding: 13px;
+  }
+
+  .bobi-portrait {
+    min-height: 210px;
   }
 
   .row {
