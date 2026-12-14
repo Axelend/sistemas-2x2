@@ -51,6 +51,7 @@ body {
 }
 
 header {
+  position: relative;
   display: flex;
   max-width: 960px;
   align-items: flex-end;
@@ -58,6 +59,10 @@ header {
   gap: 28px;
   margin: 0 auto;
   padding: 38px 24px 18px;
+}
+
+.hero-copy {
+  max-width: calc(100% - 420px);
 }
 
 h1 {
@@ -81,6 +86,146 @@ h1 {
   margin: 10px 0 0;
   color: var(--mut);
   font-size: 0.98rem;
+}
+
+.math-art {
+  position: absolute;
+  top: 18px;
+  right: 270px;
+  width: 150px;
+  height: 145px;
+  perspective: 520px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.math-orbit {
+  position: absolute;
+  inset: 20px 10px 16px;
+  border: 1px solid rgb(80 211 148 / 20%);
+  border-radius: 50%;
+  transform: rotate(-24deg) scaleY(0.55);
+}
+
+.math-orbit::before,
+.math-orbit::after {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgb(80 211 148 / 13%);
+  border-radius: 50%;
+  content: "";
+}
+
+.math-orbit::before {
+  transform: rotate(60deg);
+}
+
+.math-orbit::after {
+  transform: rotate(-60deg);
+}
+
+.math-cube-scene {
+  position: absolute;
+  top: 35px;
+  left: 40px;
+  width: 68px;
+  height: 68px;
+  perspective: 440px;
+}
+
+.math-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(-24deg) rotateY(-34deg);
+  transform-style: preserve-3d;
+  animation: cube-float 9s ease-in-out infinite;
+}
+
+.cube-face {
+  position: absolute;
+  display: grid;
+  width: 68px;
+  height: 68px;
+  place-items: center;
+  border: 1px solid rgb(128 239 178 / 68%);
+  background:
+    linear-gradient(135deg, rgb(80 211 148 / 25%), rgb(22 66 44 / 40%)),
+    repeating-linear-gradient(0deg, transparent 0 16px, rgb(128 239 178 / 12%) 17px),
+    repeating-linear-gradient(90deg, transparent 0 16px, rgb(128 239 178 / 12%) 17px);
+  color: #b7ffd4;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-shadow: 0 0 12px rgb(80 211 148 / 60%);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.cube-front {
+  transform: translateZ(34px);
+}
+
+.cube-back {
+  transform: rotateY(180deg) translateZ(34px);
+}
+
+.cube-right {
+  transform: rotateY(90deg) translateZ(34px);
+}
+
+.cube-left {
+  transform: rotateY(-90deg) translateZ(34px);
+}
+
+.cube-top {
+  transform: rotateX(90deg) translateZ(34px);
+}
+
+.cube-bottom {
+  transform: rotateX(-90deg) translateZ(34px);
+}
+
+.math-symbol,
+.math-equation {
+  position: absolute;
+  color: var(--ac);
+  font-weight: 800;
+  text-shadow: 0 0 16px rgb(80 211 148 / 32%);
+}
+
+.symbol-x {
+  top: 13px;
+  left: 19px;
+  font-size: 1rem;
+}
+
+.symbol-y {
+  right: 15px;
+  bottom: 36px;
+  color: #95b9ff;
+  font-size: 1.15rem;
+}
+
+.math-equation {
+  right: 0;
+  bottom: 10px;
+  padding: 3px 8px;
+  border: 1px solid rgb(80 211 148 / 22%);
+  border-radius: 999px;
+  background: rgb(20 34 27 / 84%);
+  color: var(--mut);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+}
+
+@keyframes cube-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(-24deg) rotateY(-34deg);
+  }
+  50% {
+    transform: translateY(-7px) rotateX(-18deg) rotateY(-18deg);
+  }
 }
 
 .progress-card {
@@ -263,6 +408,114 @@ input:focus {
   outline: none;
 }
 
+.practice-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.practice-heading h2 {
+  margin-bottom: 0;
+}
+
+.section-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ac);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.difficulty-control {
+  display: grid;
+  gap: 5px;
+  color: var(--mut);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.difficulty-control select {
+  min-width: 130px;
+  min-height: 42px;
+  padding: 8px 32px 8px 11px;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--tx);
+  font: inherit;
+  cursor: pointer;
+}
+
+.difficulty-control select:focus-visible {
+  outline: 3px solid rgb(80 211 148 / 50%);
+  outline-offset: 3px;
+}
+
+.stats-intro {
+  max-width: 580px;
+  color: var(--mut);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.stat-card {
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--bd);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.stat-card-accent {
+  border-color: rgb(80 211 148 / 30%);
+  background: linear-gradient(145deg, rgb(80 211 148 / 15%), var(--surface));
+}
+
+.stat-value {
+  color: var(--tx);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.stat-card-accent .stat-value {
+  color: var(--ac);
+}
+
+.stat-label {
+  color: var(--mut);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.progress-summary {
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 8px;
+  color: var(--mut);
+  font-size: 0.88rem;
+}
+
+.progress-summary strong {
+  color: var(--tx);
+}
+
+.stats-cta {
+  margin-top: 22px;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -341,10 +594,27 @@ p {
 
 @media (max-width: 600px) {
   header {
+    position: relative;
     align-items: stretch;
     flex-direction: column;
     gap: 17px;
     padding: 26px 16px 13px;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .math-art {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: center;
+    flex: 0 0 125px;
+    width: 150px;
+    height: 125px;
+    margin: -4px 0 -2px;
+    transform: scale(0.88);
   }
 
   .progress-card {
@@ -369,6 +639,33 @@ p {
   .card {
     padding: 21px 17px;
     border-radius: 18px;
+  }
+
+  .practice-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .difficulty-control {
+    width: 100%;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .difficulty-control select {
+    width: 100%;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 19px 0;
+  }
+
+  .stat-card {
+    min-height: 96px;
+    padding: 13px;
   }
 
   .row {

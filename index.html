@@ -11,10 +11,26 @@
   </head>
   <body>
     <header>
-      <div>
+      <div class="hero-copy">
         <span class="eyebrow">AULA INTERACTIVA · ÁLGEBRA</span>
         <h1>Sistemas de ecuaciones 2×2</h1>
         <p class="subtitle">Aprende, practica y resuelve cada reto a tu ritmo.</p>
+      </div>
+      <div class="math-art" aria-hidden="true">
+        <div class="math-orbit"></div>
+        <div class="math-cube-scene">
+          <div class="math-cube">
+            <span class="cube-face cube-front">x²</span>
+            <span class="cube-face cube-back">y²</span>
+            <span class="cube-face cube-right">+</span>
+            <span class="cube-face cube-left">−</span>
+            <span class="cube-face cube-top">∑</span>
+            <span class="cube-face cube-bottom">=</span>
+          </div>
+        </div>
+        <span class="math-symbol symbol-x">x</span>
+        <span class="math-symbol symbol-y">y</span>
+        <span class="math-equation">x + y = 2</span>
       </div>
       <div class="progress-card">
         <div id="lv"></div>
@@ -26,6 +42,7 @@
       <button data-t="prac" onclick="go('prac')">✏️ Practica</button>
       <button data-t="game" onclick="go('game')">🎮 Reto</button>
       <button data-t="prob" onclick="go('prob')">🧩 Problemas</button>
+      <button data-t="stats" onclick="go('stats')">📊 Progreso</button>
     </nav>
     <main id="app"></main>
     <script src="js/app.js" defer></script>
